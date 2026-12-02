@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockCloud, signIn, OWN_SPACE } from './cloud-fixture';
+import { mockCloud, signIn, OWN_SPACE, SHARED_SPACE } from './cloud-fixture';
 
 test('two people fill a season, the counts line up and the table survives a reload', async ({
   page,
@@ -116,4 +116,25 @@ test('on a phone one person shows at a time', async ({ page }) => {
   await expect(page.getByRole('button', { name: '찌 영어: 비어 있음' })).toBeHidden();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
+});
+
+test('both people see the shared space’s table whichever space is open', async ({ page }) => {
+  const cloud = await mockCloud(page, { approved: true });
+  cloud.externalCurriculum({
+    workspace_id: SHARED_SPACE,
+    season: 1,
+    subject: '영어',
+    slot: 1,
+    course: '이명학 신텍스',
+    lectures: 40,
+  });
+  await page.goto('/#planner');
+  await signIn(page);
+  await page.getByRole('button', { name: '커리큘럼', exact: true }).click();
+  await expect(page.getByRole('button', { name: '옹 영어: 이명학 신텍스, 총 40강' })).toBeVisible();
+  await page.getByRole('button', { name: '찌 영어: 비어 있음' }).click();
+  await page.getByLabel('찌 영어 강의').fill('션티 키세이브');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: '찌 영어: 션티 키세이브' })).toBeVisible();
+  expect(cloud.curriculum().cells.map((c) => c.workspace_id)).toEqual([SHARED_SPACE, SHARED_SPACE]);
 });

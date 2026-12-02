@@ -125,3 +125,67 @@ test('the encrypted server backup includes the curriculum', async () => {
   expect(backup.tables.curriculum_people.map((x: any) => x.name)).toEqual(['찌']);
   expect(backup.tables.task_change_history).toEqual([]);
 });
+
+test('the shared space takes the approved member’s own table, once', async () => {
+  // The member wrote in their own space before the table was shared.
+  await asUser(EDITOR);
+  const own = (await db.query<{ id: string }>('select public.ensure_personal_workspace() as id'))
+    .rows[0].id;
+  expect(own).not.toBe(SPACE);
+  for (const [subject, course, lectures] of [
+    ['비문학', '한병훈 퀀텀점프', null],
+    ['영어', '이명학 신텍스', 40],
+  ] as const)
+    await db.query(
+      'select public.set_curriculum_cell($1,1::smallint,$2,1::smallint,$3,$4::smallint)',
+      [own, subject, course, lectures],
+    );
+  await db.query('select public.set_curriculum_name($1,1::smallint,$2)', [own, '옹']);
+  await db.exec('reset role');
+  const migration = readFileSync(
+    new URL('../supabase/migrations/20261203_shared_curriculum.sql', import.meta.url),
+    'utf8',
+  );
+  await db.exec(migration);
+  await db.exec(migration);
+  for (const person of [OWNER, EDITOR]) {
+    await asUser(person);
+    expect(
+      (await db.query<{ id: string }>('select public.curriculum_space() as id')).rows[0].id,
+    ).toBe(SPACE);
+  }
+  const shared = await db.query<{ subject: string; course: string; lectures: number | null }>(
+    'select subject,course,lectures from public.curriculum_cells where workspace_id=$1 order by subject',
+    [SPACE],
+  );
+  expect(shared.rows).toEqual([
+    { subject: '비문학', course: '한병훈 퀀텀점프', lectures: null },
+    { subject: '영어', course: '이명학 신텍스', lectures: 40 },
+  ]);
+  const names = await db.query<{ slot: number; name: string }>(
+    'select slot,name from public.curriculum_people where workspace_id=$1 order by slot',
+    [SPACE],
+  );
+  expect(names.rows).toEqual([
+    { slot: 0, name: '찌' },
+    { slot: 1, name: '옹' },
+  ]);
+  // The member's own copy stays, and what the shared table held is kept aside.
+  await db.exec('reset role');
+  expect(
+    (await db.query('select 1 from public.curriculum_cells where workspace_id=$1', [own])).rows,
+  ).toHaveLength(2);
+  const kept = await db.query<{ replaced: { course: string }[] }>(
+    'select replaced from private.curriculum_merges where workspace_id=$1',
+    [SPACE],
+  );
+  expect(kept.rows[0].replaced.map((x) => x.course)).toEqual(['션티 키세이브']);
+  // A stranger with only a personal space gets that space.
+  await asUser(STRANGER);
+  const strangerOwn = (
+    await db.query<{ id: string }>('select public.ensure_personal_workspace() as id')
+  ).rows[0].id;
+  expect(
+    (await db.query<{ id: string }>('select public.curriculum_space() as id')).rows[0].id,
+  ).toBe(strangerOwn);
+});
