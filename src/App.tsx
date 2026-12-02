@@ -38,7 +38,7 @@ import {
   BellOff,
   Timer,
 } from 'lucide-react';
-import { CalendarIcon, FlowIcon, SettingsIcon, TodayIcon } from './NavIcons';
+import { CalendarIcon, CurriculumIcon, FlowIcon, SettingsIcon, TodayIcon } from './NavIcons';
 import {
   addDays,
   dateObject,
@@ -57,6 +57,8 @@ import QuickAdd from './QuickAdd';
 import BringPlans from './BringPlans';
 import { TaskProgress, DayProgressRing } from './TaskProgress';
 import StudyFlow from './StudyFlow';
+import CurriculumBoard from './CurriculumBoard';
+import { useCurriculum } from './curriculum';
 import MonthCalendar from './MonthCalendar';
 import WorkspacePanel from './WorkspacePanel';
 import DetailRecord from './DetailRecord';
@@ -78,7 +80,7 @@ const Account = lazy(() => import('./Account'));
 const DataProtection = lazy(() => import('./DataProtection'));
 const TaskHistory = lazy(() => import('./TaskHistory'));
 
-type View = 'home' | 'calendar' | 'stats' | 'settings';
+type View = 'home' | 'calendar' | 'stats' | 'curriculum' | 'settings';
 type ModalState =
   | {
       kind: 'task';
@@ -96,6 +98,7 @@ const navigation = [
   { id: 'home', label: '나의 하루', icon: TodayIcon },
   { id: 'calendar', label: '달력', icon: CalendarIcon },
   { id: 'stats', label: '학습 흐름', icon: FlowIcon },
+  { id: 'curriculum', label: '커리큘럼', icon: CurriculumIcon },
   { id: 'settings', label: '설정', icon: SettingsIcon },
 ] as const;
 const shortDay = (date: string) =>
@@ -257,6 +260,7 @@ export default function App() {
   const planner = usePlanner();
   const { data, isOwner, canWrite, busy, loading } = planner;
   const [view, setView] = useState<View>(() => readEntryNavigation().view || 'home');
+  const curriculum = useCurriculum(planner, view === 'curriculum');
   const [date, setDate] = useState(() => readEntryNavigation().date || todayKey());
   const [taskDetailDirty, setTaskDetailDirty] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -1011,6 +1015,20 @@ export default function App() {
             {data.hasSamples && !planner.session && (
               <p className="stats-note">현재 예시 일정이 포함되어 있어요.</p>
             )}
+          </div>
+        )}
+        {view === 'curriculum' && (
+          <div className="wide-page">
+            <div className="page-heading">
+              <p className="eyebrow" lang="en">
+                SEASON BY SEASON
+              </p>
+              <h1 id="planner" tabIndex={-1}>
+                커리큘럼
+              </h1>
+              <p className="page-description">시즌마다 누구의 강의를 들을지 정해 둬요.</p>
+            </div>
+            <CurriculumBoard curriculum={curriculum} />
           </div>
         )}
         {view === 'settings' && (

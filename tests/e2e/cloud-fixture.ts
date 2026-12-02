@@ -51,6 +51,7 @@ export async function mockCloud(
     tasks?: TaskRecord[];
     nativeDetails?: boolean;
     emptyActivity?: boolean;
+    noCurriculum?: boolean;
   } = {},
 ) {
   const owner = '10000000-0000-0000-0000-000000000001',
@@ -119,6 +120,8 @@ export async function mockCloud(
   const objects = new Map<string, { buffer: Buffer; type: string }>();
   const deletionHistory: Record<string, unknown>[] = [];
   const archived = new Set<string>();
+  const curriculumCells: Record<string, unknown>[] = [];
+  const curriculumPeople: Record<string, unknown>[] = [];
   const taskChanges: Record<string, unknown>[] = [];
   const change = (operation: string, task: TaskRecord, before: TaskRecord | null = null) =>
     taskChanges.unshift({
@@ -188,6 +191,41 @@ export async function mockCloud(
       if (!spaces.some((s) => s.owner_id === owner))
         spaces.push({ id: OWN_SPACE, name: '나의 공부 공간', owner_id: owner });
       return send(OWN_SPACE);
+    }
+    if (url.pathname.endsWith('/rpc/set_curriculum_cell')) {
+      if (options.noCurriculum)
+        return send({ code: 'PGRST202', message: 'Could not find the function' }, 404);
+      const at = curriculumCells.findIndex(
+        (c) =>
+          c.workspace_id === body.p_workspace_id &&
+          c.season === body.p_season &&
+          c.subject === body.p_subject &&
+          c.slot === body.p_slot,
+      );
+      if (at >= 0) curriculumCells.splice(at, 1);
+      const course = String(body.p_course || '').trim();
+      if (course)
+        curriculumCells.push({
+          workspace_id: body.p_workspace_id,
+          season: body.p_season,
+          subject: body.p_subject,
+          slot: body.p_slot,
+          course,
+          lectures: body.p_lectures ?? null,
+        });
+      return send(null);
+    }
+    if (url.pathname.endsWith('/rpc/set_curriculum_name')) {
+      const at = curriculumPeople.findIndex(
+        (c) => c.workspace_id === body.p_workspace_id && c.slot === body.p_slot,
+      );
+      if (at >= 0) curriculumPeople.splice(at, 1);
+      curriculumPeople.push({
+        workspace_id: body.p_workspace_id,
+        slot: body.p_slot,
+        name: String(body.p_name).trim(),
+      });
+      return send(null);
     }
     if (url.pathname.endsWith('/rpc/get_planner_retention_status'))
       return send({ version: 2, enabled: true });
@@ -409,6 +447,12 @@ export async function mockCloud(
         .get('id')
         ?.replace(/^in\(|\)$/g, '')
         .split(',') || [];
+    if (table === 'curriculum_cells' || table === 'curriculum_people') {
+      if (options.noCurriculum)
+        return send({ code: 'PGRST205', message: `Could not find the table ${table}` }, 404);
+      const rows = table === 'curriculum_cells' ? curriculumCells : curriculumPeople;
+      return send(rows.filter((row) => row.workspace_id === workspace));
+    }
     if (table === 'workspace_activity') {
       if (!spaces.some((space) => space.id === workspace)) return send(null);
       if (options.emptyActivity && !activity.has(workspace!)) return send(null);
@@ -566,6 +610,8 @@ export async function mockCloud(
       failNextReadyResponse = true;
     },
     tasks: () => tasks,
+    curriculum: () => ({ cells: curriculumCells, people: curriculumPeople }),
+    externalCurriculum: (row: Record<string, unknown>) => curriculumCells.push(row),
     externalCheck: (taskId: string, index: number, done: boolean) => {
       const record = tasks.find((task) => task.id === taskId)!;
       const task = normalizeTask(record, completed.includes(taskId));

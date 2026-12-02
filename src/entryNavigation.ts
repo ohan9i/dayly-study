@@ -3,7 +3,7 @@
 // browser's back button walks the screens the reader actually visited.
 import { todayKey } from './domain';
 
-export type EntryView = 'home' | 'calendar' | 'stats' | 'settings';
+export type EntryView = 'home' | 'calendar' | 'stats' | 'curriculum' | 'settings';
 export type EntryNavigation = {
   intro?: boolean;
   entered?: boolean;
@@ -13,7 +13,7 @@ export type EntryNavigation = {
   scroll?: number;
 };
 
-const views: EntryView[] = ['home', 'calendar', 'stats', 'settings'];
+const views: EntryView[] = ['home', 'calendar', 'stats', 'curriculum', 'settings'];
 const readView = (value: unknown): EntryView | undefined =>
   views.includes(value as EntryView) ? (value as EntryView) : undefined;
 

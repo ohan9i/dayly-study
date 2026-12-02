@@ -38,6 +38,8 @@
 
 계획 복구 보호에는 **`supabase/migrations/20261017_permanent_planner_retention.sql` 다음에 `supabase/migrations/20261017_recoverable_member_actions.sql`을 마지막으로 실행**합니다. 승인된 참여자의 계획 삭제·복원과 양쪽 접근 권한이 있는 공간 사이 이동을 허용합니다. 삭제된 계획과 완료된 첨부 원본은 보존됩니다. 설정의 기록 보호에서 서버 적용 여부를 확인할 수 있습니다. [사고 조사와 복구 정책](RECOVERABLE_PLANS.md)
 
+커리큘럼 메뉴에는 **`supabase/migrations/20261202_curriculum.sql`**을 위 파일들 다음에 실행합니다. 시즌별 강의표와 두 사람의 이름을 공간마다 저장하고, 그 공간의 승인된 사람만 보고 고칠 수 있게 합니다. 매일 서버 백업에도 함께 담깁니다. 반복 실행할 수 있으며 기존 계획과 기록은 바꾸지 않습니다. [커리큘럼 기록](CURRICULUM_20261202.md)
+
 파일 접근 권한은 현재 공간의 승인 여부를 검사합니다. 사진과 PDF 미리보기에는 2분간 유효한 링크를 사용합니다. 권한 해제 후 새 링크 발급과 내려받기는 거부되지만, 이미 발급한 링크는 만료 시점까지 사용할 수 있습니다. [Supabase Storage 권한 안내](https://supabase.com/docs/guides/storage/security/access-control)
 
 테이블의 Row Level Security(RLS)는 누가 어떤 기록을 볼 수 있고 바꿀 수 있는지를 데이터베이스에서 검사합니다. 승인된 이메일이어도 인증되지 않은 계정은 공유 기록에 접근할 수 없습니다. [Supabase RLS 공식 문서](https://supabase.com/docs/guides/database/postgres/row-level-security)

@@ -1,0 +1,365 @@
+/* Curriculum: one rule set for the whole table. Names and subjects are centred,
+   course names read from the left, lecture counts line up on the right. Every row
+   has the same height; hairlines inside a subject group, a firmer line between. */
+:root {
+  --cur-head: #f3f0e9;
+  --cur-hair: #ebe6dd;
+  --cur-rule: #d6cfc3;
+  --cur-count: #68758d;
+  --cur-pick: #4e5a70;
+  --cur-on-pick: #fffdf8;
+  --cur-ring: #4e5a70;
+}
+:root[data-atmosphere='night'] {
+  --cur-head: #33302b;
+  --cur-hair: #3a3631;
+  --cur-rule: #4b463f;
+  --cur-count: #a9b3c4;
+  --cur-pick: #b4bfd3;
+  --cur-on-pick: #242320;
+  --cur-ring: #b4bfd3;
+}
+.curriculum-bar {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -6px 0 18px;
+}
+.curriculum-seg {
+  --seg-width: 76px;
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-toolbar);
+  border: 1px solid var(--surface-soft);
+}
+.curriculum-seg::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: var(--seg-width);
+  height: 36px;
+  border-radius: 999px;
+  background: var(--cur-pick);
+  transform: translateX(calc(var(--seg-index) * var(--seg-width)));
+  transition: transform var(--dur-3) var(--ease);
+}
+.curriculum-seg button {
+  position: relative;
+  width: var(--seg-width);
+  height: 36px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: color var(--duration) var(--ease);
+}
+.curriculum-seg button[aria-pressed='true'] {
+  color: var(--cur-on-pick);
+  font-weight: 600;
+}
+.curriculum-seg button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.curriculum-person {
+  --seg-width: 72px;
+  display: none;
+  width: max-content;
+  margin: 12px auto;
+}
+.curriculum-person button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+.curriculum-message {
+  margin: 0 0 14px;
+  font-size: var(--type-support);
+  color: var(--text-secondary);
+}
+.curriculum-message button {
+  color: var(--cur-count);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.curriculum-card {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+.curriculum-card[aria-busy='true'] .curriculum-grid {
+  opacity: 0.55;
+}
+.curriculum-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr);
+  transition: opacity var(--duration) var(--ease);
+}
+/* The line that keeps the two people apart runs the full height. */
+.curriculum-grid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(52px + 50%);
+  width: 1px;
+  background: var(--cur-rule);
+  pointer-events: none;
+}
+.curriculum-grid.entering .curriculum-row {
+  animation: page-enter var(--dur-3) var(--ease) both;
+  animation-delay: calc(var(--row) * 18ms);
+}
+.curriculum-head,
+.curriculum-row {
+  display: contents;
+}
+.curriculum-head > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  background: var(--cur-head);
+  border-bottom: 1px solid var(--cur-rule);
+}
+.curriculum-row > div {
+  min-height: 56px;
+  border-top: 1px solid var(--cur-hair);
+}
+.curriculum-head + .curriculum-row > div {
+  border-top: 0;
+}
+.curriculum-row.group-start > div {
+  border-top-color: var(--cur-rule);
+}
+.curriculum-name {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--type-section);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background var(--duration) var(--ease);
+}
+.curriculum-name:not(:disabled):hover {
+  background: var(--row-hover);
+}
+.curriculum-name svg {
+  position: absolute;
+  left: 100%;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+.curriculum-name:not(:disabled):hover svg,
+.curriculum-name:focus-visible svg {
+  opacity: 1;
+}
+.curriculum-name-input {
+  width: 128px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-input);
+  box-shadow: inset 0 0 0 1.5px var(--cur-ring);
+  text-align: center;
+  font-size: var(--type-section);
+  font-weight: 600;
+  outline: none;
+}
+.curriculum-subject {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cur-head);
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.curriculum-slot {
+  display: flex;
+}
+.curriculum-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 24px;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  transition: background var(--duration) var(--ease);
+}
+button.curriculum-cell:not(:disabled):hover {
+  background: var(--row-hover);
+}
+button.curriculum-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--cur-ring);
+}
+.curriculum-course {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.curriculum-add {
+  font-size: var(--type-support);
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+button.curriculum-cell:not(:disabled):hover .curriculum-add,
+button.curriculum-cell:focus-visible .curriculum-add {
+  opacity: 1;
+}
+.curriculum-skip {
+  display: block;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--text-faint);
+}
+.curriculum-count {
+  grid-column: 2;
+  justify-self: end;
+  color: var(--cur-count);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.curriculum-count.changed {
+  animation: curriculum-count-in var(--dur-3) var(--ease);
+}
+@keyframes curriculum-count-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+.curriculum-cell.editing {
+  background: var(--surface-input);
+  box-shadow: inset 0 0 0 1.5px var(--cur-ring);
+  animation: curriculum-open var(--duration) var(--ease);
+}
+@keyframes curriculum-open {
+  from {
+    opacity: 0;
+  }
+}
+.curriculum-cell textarea,
+.curriculum-cell input {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--type-body);
+  line-height: 1.45;
+  color: var(--text);
+  outline: none;
+}
+.curriculum-cell textarea:focus-visible,
+.curriculum-cell input:focus-visible {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.curriculum-name-input:focus-visible {
+  border: 0;
+  background: var(--surface-input);
+  box-shadow: inset 0 0 0 1.5px var(--cur-ring);
+}
+.curriculum-cell textarea {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.curriculum-cell textarea::placeholder,
+.curriculum-cell input::placeholder {
+  color: var(--text-faint);
+}
+.curriculum-count-input {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px;
+  color: var(--cur-count);
+  font-weight: 500;
+}
+.curriculum-count-input input {
+  width: 22px;
+  text-align: right;
+  color: var(--cur-count);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* On a phone the two people take turns; the names above the table switch them. */
+@media (max-width: 700px) {
+  .curriculum-seg {
+    --seg-width: calc((100vw - 50px) / 4);
+  }
+  .curriculum-person {
+    --seg-width: 72px;
+    display: flex;
+  }
+  .curriculum-grid {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .curriculum-grid::after,
+  .curriculum-head > div {
+    display: none;
+  }
+  .curriculum-head + .curriculum-row > div {
+    border-top: 1px solid var(--cur-rule);
+  }
+  .curriculum-grid[data-person='0'] .slot-1,
+  .curriculum-grid[data-person='1'] .slot-0 {
+    display: none;
+  }
+  .curriculum-subject {
+    font-size: 14px;
+  }
+  .curriculum-cell {
+    grid-template-columns: minmax(0, 1fr) 36px;
+    column-gap: 8px;
+    padding: 8px 16px 8px 10px;
+  }
+  .curriculum-cell textarea,
+  .curriculum-cell input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) and (min-width: 420px) {
+  .curriculum-seg {
+    --seg-width: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curriculum-seg::before,
+  .curriculum-grid.entering .curriculum-row,
+  .curriculum-count.changed,
+  .curriculum-cell.editing {
+    transition: none;
+    animation: none;
+  }
+}
