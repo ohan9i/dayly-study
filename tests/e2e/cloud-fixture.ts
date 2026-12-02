@@ -192,6 +192,11 @@ export async function mockCloud(
         spaces.push({ id: OWN_SPACE, name: '나의 공부 공간', owner_id: owner });
       return send(OWN_SPACE);
     }
+    if (url.pathname.endsWith('/rpc/curriculum_space')) {
+      if (options.noCurriculum)
+        return send({ code: 'PGRST202', message: 'Could not find the function' }, 404);
+      return send(spaces.some((s) => s.id === SHARED_SPACE) ? SHARED_SPACE : OWN_SPACE);
+    }
     if (url.pathname.endsWith('/rpc/set_curriculum_cell')) {
       if (options.noCurriculum)
         return send({ code: 'PGRST202', message: 'Could not find the function' }, 404);

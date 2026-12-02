@@ -102,14 +102,37 @@ function message(cause: unknown) {
 }
 
 export function useCurriculum(planner: Planner, active: boolean) {
-  const spaceId =
-    supabase && planner.session && planner.workspace && !planner.passwordRecovery
-      ? planner.workspace.id
-      : null;
+  const userId =
+    supabase && planner.session && !planner.passwordRecovery ? planner.session.user.id : null;
+  // Both people read and write one table: the space they share, chosen by the
+  // server so each of them lands on the same one whatever space is open now.
+  // Before that server function exists, the open space is used.
+  const [shared, setShared] = useState<{ user: string; id: string | null } | null>(null);
+  const resolved = Boolean(userId && shared?.user === userId);
+  const spaceId: string | null | undefined = !userId
+    ? null
+    : resolved
+      ? shared!.id || planner.workspace?.id || null
+      : undefined;
+  useEffect(() => {
+    if (!active || !userId || resolved) return;
+    let live = true;
+    void Promise.resolve(supabase!.rpc('curriculum_space')).then(
+      ({ data, error }) => {
+        if (live) setShared({ user: userId, id: error || typeof data !== 'string' ? null : data });
+      },
+      () => {
+        if (live) setShared({ user: userId, id: null });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [active, userId, resolved]);
   const [data, setData] = useState<CurriculumData>(() =>
-    spaceId ? emptyCurriculum() : readLocalCurriculum(),
+    spaceId === null ? readLocalCurriculum() : emptyCurriculum(),
   );
-  const [status, setStatus] = useState<Status>(spaceId ? 'loading' : 'ready');
+  const [status, setStatus] = useState<Status>(spaceId === null ? 'ready' : 'loading');
   const [error, setError] = useState('');
   const token = useRef(0);
   const pending = useRef(0);
@@ -117,6 +140,10 @@ export function useCurriculum(planner: Planner, active: boolean) {
   const load = useCallback(
     async (quiet = false) => {
       const run = ++token.current;
+      if (spaceId === undefined) {
+        setStatus('loading');
+        return;
+      }
       if (!spaceId) {
         setData(readLocalCurriculum());
         setStatus('ready');
