@@ -223,8 +223,11 @@ svg {
 .sidebar nav[data-active='stats'] {
   --nav-index: 2;
 }
-.sidebar nav[data-active='settings'] {
+.sidebar nav[data-active='curriculum'] {
   --nav-index: 3;
+}
+.sidebar nav[data-active='settings'] {
+  --nav-index: 4;
 }
 .sidebar nav::before {
   content: '';
@@ -2311,7 +2314,7 @@ svg {
     font-size: 34px;
   }
   .sidebar nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
     height: 100%;
     margin: 0;
@@ -2320,7 +2323,7 @@ svg {
   .sidebar nav::before {
     left: 12px;
     top: 8px;
-    width: calc((100% - 24px) / 4);
+    width: calc((100% - 24px) / 5);
     height: 56px;
     transform: translateX(calc(var(--nav-index) * 100%));
     border-radius: var(--radius-md);

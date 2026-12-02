@@ -42,6 +42,15 @@ export function FlowIcon() {
   );
 }
 
+// Four steps climbing left to right: season 1 to season 4.
+export function CurriculumIcon() {
+  return (
+    <SplitTile>
+      <path d="M1 17.2H7.6V14H11.6V10.8H15.6V7.6H23" fill="none" strokeWidth={1.4} />
+    </SplitTile>
+  );
+}
+
 export function SettingsIcon() {
   return (
     <SplitTile>

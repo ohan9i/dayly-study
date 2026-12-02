@@ -87,6 +87,8 @@ Node.js 24를 기준으로 작성하고 검사했습니다.
 | `src/entryNavigation.ts`                                          | 주소에 담는 화면과 날짜, 뒤로 가기 복원             |
 | `supabase/schema.sql`                                             | 공유 데이터베이스 테이블과 접근 권한                |
 | `supabase/migrations/20261005_task_files_and_personal_spaces.sql` | 첨부와 수행 내용, 비공개 Storage, 내 공간 자동 생성 |
+| `src/CurriculumBoard.tsx`, `src/curriculum.ts`                    | 커리큘럼 표와 시즌별 저장                           |
+| `supabase/migrations/20261202_curriculum.sql`                     | 커리큘럼 표, 고치기 권한, 서버 백업 포함            |
 | `.github/workflows/deploy.yml`                                    | GitHub Pages 자동 배포                              |
 
 화면 수정은 `App.tsx`와 `styles.css`에서 시작하면 됩니다. 공유 권한은 화면 코드와 데이터베이스 정책을 함께 확인해야 합니다.
