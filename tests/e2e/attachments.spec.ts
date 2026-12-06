@@ -138,8 +138,7 @@ test('a newly registered member gets a private space and can add notes in approv
   await expect(page.getByLabel('사용 공간 선택')).toHaveValue(SHARED_SPACE);
   await expect(page.getByRole('checkbox', { name: '공유한 구조역학 문제 완료' })).toBeEnabled();
   await page.getByRole('button', { name: '공유한 구조역학 문제 상세 보기' }).click();
-  await expect(page.locator('.task-read-view h3')).toBeVisible();
-  await expect(page.locator('input[name=title]')).toHaveCount(0);
+  await expect(page.locator('input[name=title]')).toBeVisible();
   await expect(page.getByLabel('파일 첨부', { exact: true })).toBeEnabled();
   await page.getByRole('button', { name: '닫기', exact: true }).click();
   await page.getByRole('button', { name: '함께 풀어 주세요. 기록 열기' }).click();
