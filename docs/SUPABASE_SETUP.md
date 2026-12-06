@@ -42,6 +42,8 @@
 
 두 사람이 커리큘럼 하나를 함께 쓰려면 그다음 **`supabase/migrations/20261203_shared_curriculum.sql`**을 실행합니다. 함께 쓰는 공간을 고르는 함수를 추가하고, 승인된 참여자가 본인 공간에 적어 둔 표를 그 공간으로 한 번 옮깁니다.
 
+공유 공간의 계획을 승인된 사람 모두가 고칠 수 있게 하려면 **`supabase/migrations/20261206_member_task_editing.sql`**을 실행합니다. 복제하거나 다른 날짜에서 가져온 계획도 작성자와 상관없이 제목, 날짜, 세부 항목을 고칠 수 있습니다. 반복 실행할 수 있으며 데이터는 바꾸지 않습니다. 새 홈페이지보다 먼저 실행합니다.
+
 파일 접근 권한은 현재 공간의 승인 여부를 검사합니다. 사진과 PDF 미리보기에는 2분간 유효한 링크를 사용합니다. 권한 해제 후 새 링크 발급과 내려받기는 거부되지만, 이미 발급한 링크는 만료 시점까지 사용할 수 있습니다. [Supabase Storage 권한 안내](https://supabase.com/docs/guides/storage/security/access-control)
 
 테이블의 Row Level Security(RLS)는 누가 어떤 기록을 볼 수 있고 바꿀 수 있는지를 데이터베이스에서 검사합니다. 승인된 이메일이어도 인증되지 않은 계정은 공유 기록에 접근할 수 없습니다. [Supabase RLS 공식 문서](https://supabase.com/docs/guides/database/postgres/row-level-security)

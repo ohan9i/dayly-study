@@ -78,6 +78,8 @@ beforeAll(async () => {
     '20261019_member_task_duplication.sql',
     '20261019_compact_task_duplication.sql',
     '20261019_compact_task_duplication.sql',
+    '20261206_member_task_editing.sql',
+    '20261206_member_task_editing.sql',
   ])
     await db.exec(readFileSync(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'));
   await db.query('insert into public.workspaces(id,owner_id,name) values($1,$2,$3)', [
@@ -231,15 +233,27 @@ test('server copy revalidates membership, resets progress and preserves the sour
       )
     ).rows[0],
   ).toMatchObject({ changed_by: EDITOR, request_id: request });
-  await expect(
-    db.query('select public.update_task_content($1,$2,$3,$4,$5)', [
-      id,
-      SPACE,
-      '원본 수정 시도',
-      '2026-10-19',
-      '[]',
-    ]),
-  ).rejects.toThrow(/Only the author/);
+  // Approved members edit plans someone else wrote, and the author can edit
+  // the copy a member made.
+  const edited = normalizeTask(
+    (
+      await db.query<TaskRecord>(
+        'select t.*,t.date::text as date from public.update_task_content($1,$2,$3,$4,$5) t',
+        [id, SPACE, '함께 고친 원본', '2026-10-21', JSON.stringify([{ id: 'a', text: '순열' }])],
+      )
+    ).rows[0],
+  );
+  expect(edited).toMatchObject({ title: '함께 고친 원본', date: '2026-10-21', created_by: OWNER });
+  expect(edited.details).toEqual(['순열']);
+  await asUser(OWNER);
+  await db.query('select public.update_task_content($1,$2,$3,$4,$5)', [
+    copy.id,
+    SPACE,
+    '관리자가 고친 복제본',
+    '2026-10-20',
+    '[]',
+  ]);
+  await asUser(EDITOR);
   await db.query('select public.archive_task($1,$2)', [id, SPACE]);
   await expect(
     db.query('select public.duplicate_task($1,$2,$3)', [id, SPACE, '2026-10-20']),

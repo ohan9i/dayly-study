@@ -96,16 +96,13 @@ test('copy resets progress, leaves records/files and original untouched, and can
   await expect(page.locator('.task-note .attachment-card')).toHaveCount(1);
 });
 
-test('approved participant copies another author while content stays read-only', async ({
-  page,
-}) => {
+test('approved participant copies and can edit another author’s plan', async ({ page }) => {
   const cloud = await mockCloud(page, { approved: true });
   await page.goto('/#planner');
   await signIn(page);
   await page.getByLabel('사용 공간 선택').selectOption(SHARED_SPACE);
   await page.getByRole('button', { name: '공유한 구조역학 문제 상세 보기' }).click();
-  await expect(page.locator('.task-read-view h3')).toBeVisible();
-  await expect(page.locator('input[name=title]')).toHaveCount(0);
+  await expect(page.locator('input[name=title]')).toBeVisible();
   await expect(page.getByRole('button', { name: '다른 플래너로 이동', exact: true })).toBeEnabled();
   const source = structuredClone(cloud.tasks()[0]);
   await page.getByRole('button', { name: '이 계획 복제', exact: true }).click();

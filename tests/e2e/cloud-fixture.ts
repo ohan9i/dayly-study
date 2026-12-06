@@ -365,16 +365,6 @@ export async function mockCloud(
         );
         writeProgress(record, task);
       } else {
-        const source = spaces.find((space) => space.id === body.p_workspace_id)!;
-        if (
-          url.pathname.endsWith('/update_task_content') &&
-          record.created_by !== owner &&
-          source.owner_id !== owner
-        )
-          return send(
-            { message: 'Only the author or workspace owner can edit', code: '42501' },
-            403,
-          );
         if (url.pathname.endsWith('/update_task_content')) {
           const items = body.p_items as { id: string; text: string }[];
           task.title = String(body.p_title);

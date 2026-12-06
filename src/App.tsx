@@ -363,10 +363,10 @@ export default function App() {
         : [],
     [searching, searchQuery, data.tasks],
   );
-  const canManageTask = (item?: Task) =>
-    Boolean(planner.session && planner.workspace) &&
-    !planner.passwordRecovery &&
-    (!item || isOwner || item.created_by === planner.session?.user.id);
+  // Every approved member can edit, move and remove every plan in the space,
+  // including copies and plans brought from another date.
+  const canManageTask = (_item?: Task) =>
+    Boolean(planner.session && planner.workspace) && !planner.passwordRecovery;
   // `pendingKey` names the row the work belongs to, so waiting shows where it
   // happens instead of only dimming every control at once.
   const act = async (action: () => Promise<unknown>, success?: string, pendingKey?: string) => {
@@ -1147,9 +1147,8 @@ export default function App() {
                 isOwner ? (
                   <>
                     <p className="setting-description">
-                      승인한 이메일로 로그인한 사람은 할 일을 작성하고 함께 완료 체크할 수 있어요.
-                      제목과 날짜는 작성자와 공간 관리자만 수정할 수 있어요. 승인된 참여자는 계획을
-                      삭제하거나 접근 가능한 다른 공간으로 이동할 수 있습니다.
+                      승인한 이메일로 로그인한 사람은 이 공간의 모든 계획을 함께 쓰고 고칠 수
+                      있어요.
                     </p>
                     <MemberForm
                       disabled={!planner.canManageMembers || busy}

@@ -743,9 +743,7 @@ export default function TaskDetail({
             로그인하고 편집하기
           </Button>
         ) : (
-          <p className="card-footnote">
-            제목과 세부 항목은 이 할 일의 작성자와 관리자만 수정할 수 있어요.
-          </p>
+          <p className="card-footnote">지금은 수정할 수 없어요.</p>
         )}
       </form>
       {item && canContribute && !unavailable && (

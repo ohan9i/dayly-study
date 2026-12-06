@@ -132,7 +132,7 @@ test('plans from another day are brought to the viewed day with their progress',
   expect(cloud.tasks()).toHaveLength(2);
 });
 
-test('plans written by someone else cannot be brought by a participant', async ({ page }) => {
+test('a participant can bring plans someone else wrote', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const today = todayKey();
   const cloud = await mockCloud(page, {
@@ -153,8 +153,13 @@ test('plans written by someone else cannot be brought by a participant', async (
   await page.getByLabel('사용 공간 선택').selectOption(SHARED_SPACE);
   await page.getByRole('button', { name: '다른 날짜에서 계획 가져오기', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('작성자만 옮길 수 있어요');
-  await expect(dialog.getByRole('checkbox', { name: /다른 사람 계획/ })).toBeDisabled();
-  await expect(dialog.getByRole('button', { name: '가져올 계획을 골라 주세요' })).toBeDisabled();
-  expect(cloud.tasks()[0].date).toBe(addDays(today, -2));
+  await dialog.getByRole('checkbox', { name: /다른 사람 계획/ }).check();
+  await dialog
+    .getByRole('button', {
+      name: `1개를 ${Number(today.slice(5, 7))}월 ${Number(today.slice(8))}일로 가져오기`,
+      exact: true,
+    })
+    .click();
+  await expect(dialog).toHaveCount(0);
+  expect(cloud.tasks()[0].date).toBe(today);
 });

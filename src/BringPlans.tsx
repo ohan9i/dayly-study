@@ -144,7 +144,7 @@ export default function BringPlans({
                   <span className="bring-title">{task.title}</span>
                   <span className="bring-meta">
                     {!allowed
-                      ? '작성자만 옮길 수 있어요'
+                      ? '옮길 수 없어요'
                       : isTaskComplete(task, completed)
                         ? '완료'
                         : `${progress.done}/${progress.total}`}
